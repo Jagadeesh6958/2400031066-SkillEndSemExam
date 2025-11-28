@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Classroom Attendance</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      /* Added background color / gradient and full-page height */
+      background: linear-gradient(135deg, #f7fbff 0%, #e8fff0 100%);
+      min-height: 100vh;
+      color: #222;
+    }
+    table {
+      border-collapse: collapse;
+      width: 60%;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #333;
+      padding: 10px;
+      text-align: center;
+    }
+    .present {
+      background-color: #c8f7c5; 
+    }
+    .absent {
+      background-color: #f7c5c5; 
+    }
+    button {
+      margin: 2px;
+    }
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.4);
+    }
+    .modal-content {
+      background-color: #fefefe;
+      margin: 15% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 80%;
+      max-width: 500px;
+    }
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .close:hover,
+    .close:focus {
+      color: black;
+      text-decoration: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2>Classroom Attendance</h2>
+
+  <table id="attendanceTable">
+    <thead>
+      <tr>
+        <th>Student Name</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+    </tbody>
+  </table>
+
+  <button onclick="resetAttendance()" style="margin-top:20px; background-color:lightcoral;">
+    Reset Attendance
+  </button>
+
+  <button onclick="showFinalAttendance()" style="margin-top:20px; background-color:lightblue;">
+    Show Final Attendance
+  </button>
+
+  <!-- Modal for final attendance list -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h3>Final Attendance List</h3>
+      <div id="attendanceList"></div>
+    </div>
+  </div>
+
+  <script>
+    const students = [
+      { id: 1, name: "Alice", status: "" },
+      { id: 2, name: "Akhil", status: "" },
+      { id: 3, name: "Ajay", status: "" },
+      { id: 4, name: "Bhanu", status: "" },
+    ];
+    function renderTable() {
+      const tbody = document.querySelector("#attendanceTable tbody");
+      tbody.innerHTML = ""; 
+
+      students.forEach(student => {
+        const row = document.createElement("tr");
+        row.className = student.status.toLowerCase();
+
+        row.innerHTML = `
+          <td>${student.name}</td>
+          <td>${student.status || "Not Marked"}</td>
+          <td>
+            <button onclick="markPresent(${student.id})">Present</button>
+            <button onclick="markAbsent(${student.id})">Absent</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+    function markPresent(id) {
+      const student = students.find(s => s.id === id);
+      student.status = "Present";
+      renderTable();
+    }
+    function markAbsent(id) {
+      const student = students.find(s => s.id === id);
+      student.status = "Absent";
+      renderTable();
+    }
+    function resetAttendance() {
+      students.forEach(s => s.status = "");
+      renderTable();
+    }
+    function showFinalAttendance() {
+      const list = students.map(s => `${s.name}: ${s.status || 'Not Marked'}`).join('<br>');
+      document.getElementById('attendanceList').innerHTML = list;
+      document.getElementById('modal').style.display = 'block';
+    }
+    function closeModal() {
+      document.getElementById('modal').style.display = 'none';
+    }
+    renderTable();
+  </script>
+</body>
+</html>
